@@ -26,7 +26,10 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["appimage", "nsis"],
+    "targets": [
+      "appimage",
+      "nsis"
+    ],
     "category": "Utility",
     "publisher": "EvuMods",
     "copyright": "Copyright 2026 Jonas Söderberg. Licensed under the Apache License, Version 2.0.",
@@ -38,6 +41,12 @@
       "../NOTICE": "licenses/NOTICE"
     },
     "shortDescription": "Mod manager for Satisfactory",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
   }
 }
