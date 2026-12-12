@@ -1,88 +1,73 @@
+<div align="center">
+
+<img src="static/icon.png" width="96" alt="">
+
 # Satisfactory Mod Workshop
 
-A mod manager for Satisfactory, for local games and dedicated servers. Linux (AppImage) and Windows.
+A mod manager for Satisfactory, for your own game and your dedicated servers.
 
-- Browse, search and filter the ficsit.app catalogue, with per-install compatibility.
-- Profiles (shared between installs), `.smmprofile` import and export, one-time import from
-  Satisfactory Mod Manager.
-- Local installs: mods are unpacked once into a central store and linked into the game, so
-  enabling, disabling and switching profiles is instant.
-- Servers over SFTP (password, key file or ssh-agent), with a preview before anything is uploaded.
-  If the server has a shell, archives are unpacked there and a command can run after a deploy.
-- Update all with version diffs and changelogs.
-- Launch through Steam (native, Flatpak, Snap) or a custom command.
+[![CI](https://github.com/EvuMods/SatisfactoryModWorkshop/actions/workflows/ci.yml/badge.svg)](https://github.com/EvuMods/SatisfactoryModWorkshop/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/EvuMods/SatisfactoryModWorkshop)](https://github.com/EvuMods/SatisfactoryModWorkshop/releases/latest)
+[![Licence](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 
-## Develop
+**[Download for Linux and Windows](https://github.com/EvuMods/SatisfactoryModWorkshop/releases/latest)**
 
-```bash
-pnpm install
-```
+![Installed mods with the details of one mod open](docs/images/installed.png)
 
-```bash
-pnpm tauri dev
-```
+</div>
 
-Tests:
+## What it does
 
-```bash
-cargo test -p smw-core
-```
+- **Browse ficsit.app.** Search, filter by tag and sort the whole catalogue. Every mod shows whether
+  it works with the game version of the install you have selected.
+- **Profiles.** A profile is a list of mods. Several installs can share one, so your game and your
+  server stay on the same set. Imports and exports `.smmprofile` files, and can bring over
+  everything from Satisfactory Mod Manager in one step.
+- **Instant on and off.** Mods are unpacked once into a central store and linked into the game.
+  Enabling, disabling, switching profile or going back to vanilla does not download or copy
+  anything again.
+- **Dedicated servers.** Deploy over SFTP with a password, a key file or your ssh-agent. You see
+  exactly what will be added, updated and removed before anything is sent. If the server has a
+  shell, mods are unpacked there and a command of yours (such as a restart) can run afterwards.
+- **Update all.** See old and new version of every mod, read the changelogs in between, skip
+  versions you do not want, then confirm.
+- **Launch.** Starts the game through Steam, whether Steam is installed natively, as a Flatpak or
+  as a Snap, or through a command of your own.
+- **Careful with your files.** Only mod folders this app (or Satisfactory Mod Manager) installed
+  are ever changed. Mods you dropped in by hand are left alone.
 
-```bash
-./scripts/test-sftp.sh
-```
+![Browsing the mod catalogue](docs/images/browse.png)
 
-The second one needs Docker: it starts a throwaway SSH server and deploys to it.
+## Install
 
-To work on the UI in an ordinary browser, start the bridge (it serves the same commands the app
-uses over HTTP on 127.0.0.1:1421) and `pnpm dev`, then open http://localhost:1420:
+Get the latest version from the [releases page](https://github.com/EvuMods/SatisfactoryModWorkshop/releases/latest).
 
-```bash
-SMW_DATA_DIR=/tmp/smw/data SMW_CACHE_DIR=/tmp/smw/cache cargo run -p smw-core --example devbridge
-```
+- **Linux:** download the `.AppImage`, make it executable and run it.
+- **Windows:** run the `-setup.exe` installer. It is not code-signed, so Windows SmartScreen may
+  ask for confirmation.
 
-## Build
+Steam installs are found automatically. Anything else (Epic, Heroic, a custom folder) is added by
+choosing its folder under **Installs**.
 
-```bash
-./scripts/build-appimage.sh
-```
-
-```bash
-./scripts/build-windows.sh
-```
-
-The Windows script cross-compiles from Linux (`cargo-xwin`, `nsis`).
-
-## Where things are
+## Where your data is
 
 | | Linux | Windows |
 |---|---|---|
-| Settings, profiles, store, logs | `~/.local/share/smw` | `%APPDATA%\smw` |
+| Settings, profiles, mod store, logs | `~/.local/share/smw` | `%APPDATA%\smw` |
 | Downloaded archives, catalogue | `~/.cache/smw` | `%LOCALAPPDATA%\smw` |
 
-Logs are in `logs/` under the data folder, one file per day, seven kept. `SMW_LOG=debug` raises the
-level. `SMW_DATA_DIR` and `SMW_CACHE_DIR` move the folders. Server passwords and key passphrases are
-kept in the system keyring, never in these files.
+Server passwords and key passphrases are kept in the system keyring, never in these files.
 
-Mod folders the app manages carry a `.smm` file; folders without one are never changed or removed.
+If something goes wrong, **Settings → Open log folder** has one log file per day for the last week.
+Start the app with `SMW_LOG=debug` for more detail.
 
-## Releases
+## Development
 
-Commits on `main` follow [Conventional Commits](https://www.conventionalcommits.org/). The Release
-workflow keeps a release pull request open with the next version and changelog; merging it tags the
-version, creates the GitHub release and attaches the AppImage, the Windows installer, checksums and
-the licence bundle.
+Building, testing, releasing and how the app is put together: see [docs/development.md](docs/development.md).
 
 ## Licence
 
-Apache License 2.0, see `LICENSE` and `NOTICE`.
+Apache License 2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party licences ship inside
+every release; details are in [docs/licensing.md](docs/licensing.md).
 
-Dependencies are under permissive licences (MIT, Apache-2.0, BSD, ISC, Zlib, Unicode-3.0 and
-similar), plus a few unmodified MPL-2.0 crates (`pubgrub`, `version-ranges`, `cssparser`,
-`selectors`, `dtoa-short`, `option-ext`). The policy is in `deny.toml` and is checked in CI.
-
-Every release build carries its third-party notices in a `licenses` folder inside the app
-(`scripts/licenses.sh` writes them). The AppImage also bundles shared libraries from the build
-machine, such as WebKitGTK and GTK under the LGPL; their licence files, package versions and how to
-get their source are in `licenses/system` (`scripts/system-licenses.sh`). The same files are
-attached to each release.
+Not affiliated with Coffee Stain Studios, ficsit.app or the Satisfactory Mod Manager project.
