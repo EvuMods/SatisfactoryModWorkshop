@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (Linux)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Type-check the UI
+        run: pnpm check
+      - name: Build the UI
+        run: pnpm build
+      - name: Core tests
+        run: cargo test -p smw-core
+      - name: SFTP tests against a throwaway SSH server
+        run: ./scripts/test-sftp.sh
+      - name: Compile the app
+        run: cargo check -p smw
+
+  windows:
+    name: Compile and test (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Build the UI
+        run: pnpm build
+      - name: Core tests
+        run: cargo test -p smw-core
+      - name: Compile the app
+        run: cargo check -p smw
+
+  licences:
+    name: Licences
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check Rust dependency licences against the policy
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check licenses
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-about
+      - name: Write third-party notices
+        run: ./scripts/licenses.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: third-party-licences
+          path: dist-licenses/

@@ -1,0 +1,117 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@theme {
+	--color-bg: #14161a;
+	--color-panel: #1b1e24;
+	--color-raised: #23272f;
+	--color-hover: #2b303a;
+	--color-line: #323844;
+	--color-ink: #e6e8ec;
+	--color-dim: #9aa2b1;
+	--color-faint: #6b7383;
+	--color-accent: #f59e42;
+	--color-accent-ink: #1a1206;
+	--color-ok: #4ade80;
+	--color-warn: #fbbf24;
+	--color-bad: #f87171;
+	--color-info: #60a5fa;
+	--font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+html,
+body {
+	height: 100%;
+	background: var(--color-bg);
+	color: var(--color-ink);
+	font-size: 14px;
+	overflow: hidden;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.selectable,
+.selectable * {
+	user-select: text;
+	-webkit-user-select: text;
+}
+
+:root {
+	color-scheme: dark;
+}
+
+/* WebKitGTK paints native selects with the desktop theme (white on a dark page), so draw our own. */
+select.input {
+	appearance: none;
+	-webkit-appearance: none;
+	padding-right: 1.75rem;
+	text-overflow: ellipsis;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa0aa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 0.55rem center;
+}
+select.input:disabled {
+	opacity: 0.6;
+}
+select.input option {
+	background-color: var(--color-panel);
+	color: var(--color-ink);
+}
+
+* {
+	scrollbar-width: thin;
+	scrollbar-color: var(--color-line) transparent;
+}
+
+@layer components {
+	.btn {
+		@apply inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-line bg-raised px-3 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-45;
+	}
+	.btn-primary {
+		@apply border-transparent bg-accent text-accent-ink hover:bg-accent/85;
+	}
+	.btn-danger {
+		@apply border-bad/40 text-bad hover:bg-bad/10;
+	}
+	.btn-ghost {
+		@apply border-transparent bg-transparent hover:bg-hover;
+	}
+	.btn-icon {
+		@apply w-8 px-0;
+	}
+	.input {
+		@apply h-8 rounded-md border border-line bg-bg px-2.5 text-sm text-ink outline-none placeholder:text-faint focus:border-accent;
+	}
+	.chip {
+		@apply inline-flex h-5 items-center gap-1 rounded px-1.5 text-[11px] font-medium whitespace-nowrap;
+	}
+	.card {
+		@apply rounded-lg border border-line bg-panel;
+	}
+	.label {
+		@apply mb-1 block text-xs font-medium text-dim;
+	}
+}
+
+.prose {
+	--tw-prose-body: var(--color-ink);
+	--tw-prose-headings: var(--color-ink);
+	--tw-prose-links: var(--color-accent);
+	--tw-prose-bold: var(--color-ink);
+	--tw-prose-code: var(--color-ink);
+	--tw-prose-quotes: var(--color-dim);
+	--tw-prose-hr: var(--color-line);
+	--tw-prose-bullets: var(--color-faint);
+	--tw-prose-counters: var(--color-faint);
+	--tw-prose-th-borders: var(--color-line);
+	--tw-prose-td-borders: var(--color-line);
+	--tw-prose-pre-bg: var(--color-bg);
+	--tw-prose-pre-code: var(--color-ink);
+	max-width: none;
+	font-size: 13.5px;
+}
+.prose img {
+	max-width: 100%;
+	height: auto;
+	border-radius: 6px;
+}

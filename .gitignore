@@ -1,0 +1,41 @@
+# Build output
+/target
+/node_modules
+/build
+/.svelte-kit
+/src-tauri/gen
+/src-tauri/target
+*.AppImage
+*.exe
+*.msi
+/dist-licenses
+
+# Logs and local data
+*.log
+/logs
+
+# Secrets and local configuration: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.ppk
+id_rsa*
+id_ed25519*
+id_ecdsa*
+*.smmprofile
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Per-user assistant settings (launch.json is shared)
+.claude/*
+!.claude/launch.json

@@ -1,0 +1,87 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    name: Release PR / tag
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: googleapis/release-please-action@v5
+        id: release
+
+  linux:
+    name: Build AppImage
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-22.04
+    env:
+      VERSION: ${{ needs.release-please.outputs.version }}
+      TAG: ${{ needs.release-please.outputs.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+      NO_STRIP: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-about
+      - name: Write third-party notices
+        run: ./scripts/licenses.sh
+      - name: Build (first pass, to learn which system libraries get bundled)
+        run: pnpm tauri build --bundles appimage --config src-tauri/tauri.release.conf.json
+      - name: Collect the licences of the bundled system libraries
+        run: ./scripts/system-licenses.sh "$(ls -d target/release/bundle/appimage/*.AppDir | head -1)"
+      - name: Build the AppImage with all licences inside
+        run: |
+          rm -rf target/release/bundle/appimage
+          pnpm tauri build --bundles appimage --config src-tauri/tauri.appimage.conf.json
+      - name: Attach to the release
+        run: |
+          app="SatisfactoryModWorkshop_${VERSION}_linux_x86_64.AppImage"
+          cp target/release/bundle/appimage/*.AppImage "$app"
+          cp LICENSE NOTICE dist-licenses/
+          tar -czf "SatisfactoryModWorkshop_${VERSION}_linux_licences.tar.gz" -C dist-licenses .
+          sha256sum "$app" > "$app.sha256"
+          gh release upload "$TAG" "$app" "$app.sha256" "SatisfactoryModWorkshop_${VERSION}_linux_licences.tar.gz" --clobber
+
+  windows:
+    name: Build Windows installer
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.release-please.outputs.version }}
+      TAG: ${{ needs.release-please.outputs.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-about
+      - name: Write third-party notices
+        run: ./scripts/licenses.sh
+      - name: Build the installer
+        run: pnpm tauri build --bundles nsis --config src-tauri/tauri.release.conf.json
+      - name: Attach to the release
+        run: |
+          app="SatisfactoryModWorkshop_${VERSION}_windows_x64-setup.exe"
+          cp target/release/bundle/nsis/*-setup.exe "$app"
+          cp LICENSE NOTICE dist-licenses/
+          tar -czf "SatisfactoryModWorkshop_${VERSION}_windows_licences.tar.gz" -C dist-licenses .
+          sha256sum "$app" > "$app.sha256"
+          gh release upload "$TAG" "$app" "$app.sha256" "SatisfactoryModWorkshop_${VERSION}_windows_licences.tar.gz" --clobber
