@@ -42,7 +42,12 @@
 	}
 
 	async function exportProfile(p: Profile) {
-		const path = await pickSave('Export profile', `${p.name}.smmprofile`, ['smmprofile']);
+		const d = new Date();
+		const two = (n: number) => String(n).padStart(2, '0');
+		const stamp = [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()].map(two).join('-');
+		// Characters Windows refuses in file names are replaced.
+		const safe = p.name.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_');
+		const path = await pickSave('Export profile', `${safe}-${stamp}.smmprofile`, ['smmprofile']);
 		if (!path) return;
 		const ok = await app.run('Exporting', async () => {
 			await api.profileExport(p.name, path);
